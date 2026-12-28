@@ -800,7 +800,7 @@ impl eframe::App for SignalApp {
         self.last_tick = Instant::now();
         self.presses.retain(|press| now - press.at < 1.85);
 
-        self.process_text_preview(ctx, now);
+        self.process_text_preview(&ctx, now);
 
         if self.pending_apply.is_some_and(|when| Instant::now() >= when) {
             self.send_apply();
