@@ -28,6 +28,7 @@ assert(!fs.existsSync(path.join(root, 'helper', 'mouse.ps1')), 'the mouse HID he
 assert(html.includes('id="gpuStatus"'), 'the UI exposes GPU compositing status');
 assert(main.includes("appendSwitch('enable-gpu-rasterization')"), 'GPU rasterization is requested where supported');
 assert(main.includes("app.getGPUFeatureStatus()"), 'the app reads Chromium GPU status');
+assert(!main.includes('isHardwareAccelerationEnabled'), 'startup does not call the unavailable Electron API');
 assert(preload.includes("graphics: () => ipcRenderer.invoke('app:graphics')"), 'GPU status is exposed through preload');
 assert(appSource.includes('const FRAME_INTERVAL = 1000 / 30'), 'the preview is capped at 30 FPS');
 assert(appSource.includes('const shown = keys.map(() => [40, 42, 52, 0])'), 'preview colour state is initialised');

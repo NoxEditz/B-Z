@@ -427,7 +427,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { setFocus(false); 
 
 const gpuStatus = $('gpuStatus');
 function showGraphics(info) {
-  const enabled = !!(info && info.ready && info.hardwareAcceleration &&
+  const enabled = !!(info && info.ready &&
     String(info.compositing).startsWith('enabled'));
   gpuStatus.classList.toggle('on', enabled);
   gpuStatus.classList.toggle('off', !!(info && info.ready && !enabled));

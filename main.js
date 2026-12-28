@@ -15,7 +15,6 @@ function graphicsStatus() {
   const features = gpuInfoReady ? app.getGPUFeatureStatus() : {};
   return {
     ready: gpuInfoReady,
-    hardwareAcceleration: gpuInfoReady ? app.isHardwareAccelerationEnabled() : null,
     compositing: features.gpu_compositing || 'unknown',
     rasterization: features.rasterization || 'unknown',
   };
