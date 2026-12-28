@@ -34,7 +34,7 @@ assert(appSource.includes('const shown = keys.map(() => [40, 42, 52, 0])'), 'pre
 assert((appSource.match(/requestPreview\(\);/g) || []).length >= 4, 'settings and device state refresh the preview');
 assert(appSource.includes('function shouldAnimate(now)'), 'static modes can stop the animation scheduler');
 assert(!appSource.includes("stage.addEventListener('pointermove'"), 'the expensive pointer tilt interaction is removed');
-assert(app.includes('let win = null;\n\n// Ask Chromium'), 'GPU event handler has a safely initialised window reference');
+assert(main.includes('let win = null;\n\n// Ask Chromium'), 'GPU event handler has a safely initialised window reference');
 assert(appSource.includes("document.addEventListener('visibilitychange'"), 'animation pauses when the window is hidden');
 assert(!html.includes('id="spill"') && !styles.includes('#spill'), 'the blurred spill canvas is removed');
 console.log('ok');
