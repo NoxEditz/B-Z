@@ -1,34 +1,52 @@
-# KEYS · Lighting Studio
+# KEYS · SIGNAL
 
-A focused Windows lighting controller for the **Havit HV-KB432L** keyboard (USB `258A:0016`).
+A native Windows lighting studio for the **Havit HV-KB432L** keyboard (USB `258A:0016`).
 
-## What it does
+SIGNAL is built in Rust with a native `wgpu` renderer. It talks directly to the keyboard's HID feature-report interfaces; it does not need Electron, Node.js, PowerShell, an extra device driver, or administrator rights.
 
-- 15 onboard lighting effects, including Off
-- Live keyboard preview with animated colour and reactive effects
-- Speed, brightness, direction and colour controls
-- Detects lighting changes made with the keyboard's Fn shortcuts
-- Restore your original settings from the first backup in `Desktop\kb432l-backup`
-- No admin rights, extra drivers, accounts or internet access required
+## Features
 
-The on-screen keyboard is an approximation of the hardware effects. Reactive preview effects can be tested by typing while KEYS is focused or by tapping a key in the preview.
+- All 15 onboard lighting effects, including Off
+- Live 104-key keyboard preview with animated and reactive effects
+- Speed, brightness, direction, and colour controls
+- Preset colours, custom HEX input, and colour cycling
+- Green LED compensation for closer screen-to-keyboard colour matching
+- Live apply, hardware state detection, and restore of the original profile
+- Keyboard communication runs on a worker thread so HID reads and writes do not block the UI
+- Native GPU rendering through WGPU when a compatible adapter is available, with renderer/adapter status shown in the header
 
-## Get it
+The on-screen keyboard is an approximation of the hardware effects. Reactive preview effects can be tested by typing while the application is focused or by clicking keys in the preview.
 
-Open the **Actions** tab, choose the latest successful run and download the **KEYS** artifact. It contains one portable `.exe` only; there is no installer. They are unsigned, so Windows SmartScreen may show a warning on first launch.
+## Download
 
-## Run from source
+Open the **Actions** tab, choose the latest successful **Build KEYS SIGNAL** run, and download the **KEYS-SIGNAL-Portable** artifact. It contains one portable Windows executable and no installer. The executable is unsigned, so Windows SmartScreen may show a warning the first time it runs.
+
+## Build from source
+
+Install the stable Rust toolchain, then run:
 
 ```sh
-npm ci
-npm start
+cargo test --release
+cargo run --release
 ```
 
-Run the layout checks with `npm test`; create Windows builds with `npm run build`.
+Create the optimized Windows executable with:
 
-## Device and safety notes
+```sh
+cargo build --release
+```
 
-KEYS only communicates with the supported keyboard on Windows. It uses the keyboard's HID feature reports and verifies changes by reading the settings back. A backup is saved before the first change so the original lighting can be restored.
+The CI workflow runs the tests, builds the release executable, and uploads it as a single portable artifact.
+
+## Keyboard backup and safety
+
+Before the first settings change, KEYS saves a baseline copy of the keyboard's configuration and colour data to:
+
+```
+Desktop\kb432l-backup
+```
+
+The Restore action writes that baseline back to the keyboard and verifies the result by reading the device settings again. Settings are only written to the supported USB ID after the keyboard's data layout has been checked.
 
 The keyboard protocol is based on [rampage-mac-rgb-controller](https://github.com/medonmez/rampage-mac-rgb-controller) (MIT), which follows OpenRGB. This is unofficial software; other boards sharing the same USB ID may behave differently.
 
