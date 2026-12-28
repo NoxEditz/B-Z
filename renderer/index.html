@@ -4,68 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
-<meta name="theme-color" content="#090a0f">
-<title>KEYS · Lighting Studio</title>
+<meta name="theme-color" content="#0b0c10">
+<title>KEYS</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<canvas id="spill" width="45" height="28" aria-hidden="true"></canvas>
-<div class="ambient ambient-a" aria-hidden="true"></div>
-<div class="ambient ambient-b" aria-hidden="true"></div>
-
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark"><img src="brand.svg" alt=""></div>
-    <div class="brand-copy">
-      <h1>KEYS</h1>
-      <span>LIGHTING STUDIO</span>
-    </div>
+    <img src="brand.svg" alt="" class="brand-icon">
+    <div><h1>KEYS</h1><span>KEYBOARD LIGHTING</span></div>
   </div>
-
-  <div class="header-device">
-    <span class="device-symbol" aria-hidden="true">⌘</span>
-    <span>HV-KB432L</span>
-    <span class="header-divider"></span>
-    <span class="header-mode">KEYBOARD CONTROL</span>
-  </div>
-
-  <div class="header-actions">
-    <div id="link" class="connection-pill"><i></i><span id="linkText">Looking for keyboard</span></div>
-    <button id="focus" class="focus-button" type="button" aria-pressed="false">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s2.8-5 8-5 8 5 8 5-2.8 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2.3"/></svg>
-      <span>Focus view</span>
-    </button>
+  <div class="header-right">
+    <div id="gpuStatus" class="gpu-status" title="Chromium graphics status"><i></i><span>Checking graphics…</span></div>
+    <div id="link" class="connection"><i></i><span id="linkText">Looking for keyboard</span></div>
+    <button id="focus" type="button" aria-pressed="false">Focus</button>
   </div>
 </header>
 
 <main id="keysMain">
-  <section id="title" class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="eyebrow-line"></span> LIVE LIGHT ENGINE <span class="eyebrow-index">/ 01</span></div>
-      <h2 id="name">Static</h2>
-      <p id="about">One steady colour.</p>
-      <div class="current-row">
-        <span class="current-label">ON YOUR KEYBOARD</span>
-        <span id="now"> <b id="nowName">connecting…</b></span>
+  <section id="title">
+    <div class="section-kicker">LIGHTING PREVIEW <span>·</span> HV-KB432L</div>
+    <div class="title-row">
+      <div>
+        <h2 id="name">Static</h2>
+        <p id="about">One steady colour.</p>
       </div>
-    </div>
-    <div class="hero-stats" aria-label="Keyboard lighting capabilities">
-      <div class="stat-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="stat-value">15</div>
-      <div class="stat-caption">LIGHT EFFECTS</div>
-      <div class="stat-divider"></div>
-      <div class="stat-value stat-keys">104</div>
-      <div class="stat-caption">KEY PREVIEW</div>
+      <p id="now">ON DEVICE <b id="nowName">connecting…</b></p>
     </div>
   </section>
 
   <section id="stage" aria-label="Live keyboard preview">
-    <div class="stage-orbit orbit-one" aria-hidden="true"></div>
-    <div class="stage-orbit orbit-two" aria-hidden="true"></div>
-    <div class="stage-topline">
-      <span><i></i> LIVE PREVIEW</span>
-      <span>ANSI LAYOUT <b>·</b> 104 KEYS</span>
-    </div>
     <div id="board">
       <div id="case">
         <div id="badge">HAVIT</div>
@@ -74,66 +42,38 @@
       </div>
       <div id="rest"></div>
     </div>
-    <div class="stage-bottomline">
-      <span>TYPE OR TAP A KEY TO TEST REACTIVE EFFECTS</span>
-      <span class="stage-coordinates">258A : 0016</span>
-    </div>
   </section>
 
-  <p id="hint" class="hint-row">Preview is an approximation. Type or click keys to try the reactive effects.</p>
+  <p id="hint">Type or tap a key to preview reactive effects.</p>
 </main>
 
-<section id="dock" class="control-dock">
-  <div class="dock-heading">
-    <div>
-      <div class="eyebrow"><span class="eyebrow-line"></span> THE CONTROL DECK <span class="eyebrow-index">/ 02</span></div>
-      <h2>Make it yours<span>.</span></h2>
-    </div>
-    <div class="dock-note"><span class="dock-note-dot"></span> CHANGES ARE PREVIEWED IN REAL TIME</div>
-  </div>
-
-  <nav id="effects" aria-label="Keyboard lighting effects"><i id="pill"></i></nav>
-
+<section id="dock">
+  <nav id="effects" aria-label="Lighting effects"><i id="pill"></i></nav>
   <div id="bar">
-    <section class="control-card motion-card">
-      <div class="card-heading"><span class="card-index">01</span><h3>Motion &amp; intensity</h3></div>
-      <div class="slider-pair">
-        <label class="ctl">Speed <input type="range" id="speed" min="0" max="4" step="1"></label>
-        <label class="ctl">Brightness <input type="range" id="brightness" min="0" max="4" step="1"></label>
-      </div>
-      <label class="check direction-toggle" id="leftRow">
-        <input type="checkbox" id="left">
-        <span class="toggle-track"><i></i></span>
-        <span>Reverse direction</span>
-      </label>
-    </section>
-
-    <section class="control-card colour-card">
-      <div class="card-heading"><span class="card-index">02</span><h3>Colour palette</h3></div>
-      <div id="colorPanel">
-        <div id="swatches" aria-label="Colour presets"></div>
-        <button id="more" type="button" aria-expanded="false" aria-controls="pop">Custom colour <span>＋</span></button>
-        <div id="pop" hidden>
-          <div class="pop-title">Fine-tune your colour <span>HEX / RGB</span></div>
-          <label class="ctl">Hue <input type="range" id="hue" min="0" max="359"></label>
-          <div class="row">
-            <input type="color" id="picker" value="#ff8800" aria-label="Pick a colour">
-            <input type="text" id="hex" maxlength="7" spellcheck="false" aria-label="Hex colour">
-            <button id="random" type="button">Cycle</button>
-          </div>
-          <label class="check match-toggle"><input type="checkbox" id="match" checked> Compensate for green LED strength</label>
+    <div class="control-group motion-group">
+      <label class="ctl">Speed <input type="range" id="speed" min="0" max="4" step="1"></label>
+      <label class="ctl">Brightness <input type="range" id="brightness" min="0" max="4" step="1"></label>
+      <label class="check" id="leftRow"><input type="checkbox" id="left"> Reverse</label>
+    </div>
+    <div class="control-group color-group" id="colorPanel">
+      <div id="swatches" aria-label="Colour presets"></div>
+      <button id="more" type="button" aria-expanded="false" aria-controls="pop">Custom colour <span>＋</span></button>
+      <div id="pop" hidden>
+        <div class="pop-title">Custom colour</div>
+        <label class="ctl">Hue <input type="range" id="hue" min="0" max="359"></label>
+        <div class="row">
+          <input type="color" id="picker" value="#ff8800" aria-label="Pick a colour">
+          <input type="text" id="hex" maxlength="7" spellcheck="false" aria-label="Hex colour">
+          <button id="random" type="button">Cycle</button>
         </div>
+        <label class="check"><input type="checkbox" id="match" checked> Correct green LED strength</label>
       </div>
-    </section>
-
-    <section class="control-card apply-card">
-      <div class="card-heading"><span class="card-index">03</span><h3>Save to keyboard</h3></div>
-      <label class="check live-toggle"><input type="checkbox" id="live"><span class="toggle-track"><i></i></span><span>Apply as I change</span></label>
-      <div id="actions">
-        <button id="restore" type="button">Restore original</button>
-        <button id="apply" type="button">Apply changes <span>↗</span></button>
-      </div>
-    </section>
+    </div>
+    <div class="control-group action-group">
+      <label class="check"><input type="checkbox" id="live"> Live apply</label>
+      <button id="restore" type="button">Restore</button>
+      <button id="apply" type="button">Apply</button>
+    </div>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
 </section>

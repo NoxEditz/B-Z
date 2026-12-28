@@ -4,6 +4,25 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 
+// Ask Chromium to use GPU rasterization where the installed driver supports it.
+// Hardware acceleration remains enabled by default; Chromium can fall back safely.
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+
+let gpuInfoReady = false;
+function graphicsStatus() {
+  const features = gpuInfoReady ? app.getGPUFeatureStatus() : {};
+  return {
+    ready: gpuInfoReady,
+    hardwareAcceleration: gpuInfoReady ? app.isHardwareAccelerationEnabled() : null,
+    compositing: features.gpu_compositing || 'unknown',
+    rasterization: features.rasterization || 'unknown',
+  };
+}
+app.on('gpu-info-update', () => {
+  gpuInfoReady = true;
+  if (win && !win.isDestroyed()) win.webContents.send('app:graphics', graphicsStatus());
+});
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win = null;
@@ -54,6 +73,7 @@ function device(script, name) {
 
 const keyboard = device('hid.ps1', 'keyboard');
 
+ipcMain.handle('app:graphics', () => graphicsStatus());
 ipcMain.handle('keys:state', (_e, full) => keyboard.ask({ op: 'state', full: !!full }));
 ipcMain.handle('keys:apply', (_e, s) => keyboard.ask({
   op: 'apply', mode: s.mode, speed: s.speed, brightness: s.brightness, left: !!s.left, color: s.color,

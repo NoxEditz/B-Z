@@ -72,101 +72,179 @@ const snake = [...keys.keys()].sort((a, b) => keys[a].y - keys[b].y || (Math.rou
 const snakeAt = new Array(keys.length);
 snake.forEach((key, n) => { snakeAt[key] = n; });
 
+const centers = keys.map((k) => ({ x: k.x + k.w / 2, y: k.y + k.h / 2 }));
+const fx = keys.map((k, i) => ({
+  x: k.x + k.w / 2,
+  y: k.y + k.h / 2,
+  angle: Math.atan2(k.y + k.h / 2 - 3.2, k.x + k.w / 2 - 8) * 57.3,
+  hue: noise(i, 1) * 360,
+  drop: noise(i, 2),
+  star: noise(i, 3) * 40,
+}));
+const TIME_MODES = new Set([1, 2, 7, 8, 9, 10, 11, 12, 14]);
+const REACTIVE_MODES = new Set([4, 5, 6, 13]);
+const FRAME_INTERVAL = 1000 / 30;
+let frameTimer = null;
+let frameRequest = null;
+let lastFrameAt = 0;
+let settleUntil = 0;
+
+function scheduleFrame() {
+  if (document.hidden || frameTimer !== null || frameRequest !== null) return;
+  const delay = Math.max(0, FRAME_INTERVAL - (performance.now() - lastFrameAt));
+  frameTimer = setTimeout(() => {
+    frameTimer = null;
+    frameRequest = requestAnimationFrame(frame);
+  }, delay);
+}
+function requestPreview() {
+  settleUntil = Math.max(settleUntil, performance.now() + 260);
+  scheduleFrame();
+}
 function press(i) {
   nodes[i].classList.add('down');
   presses.push({ i, at: performance.now() / 1000 });
-  if (presses.length > 40) presses.shift();
+  if (presses.length > 18) presses.shift();
+  requestPreview();
 }
+function hasRecentPress(now) {
+  return presses.length > 0 && now - presses[presses.length - 1].at < 1.75;
+}
+function shouldAnimate(now) {
+  if (!calm && TIME_MODES.has(ui.mode)) return true;
+  return !calm && REACTIVE_MODES.has(ui.mode) && hasRecentPress(now);
+}
+
 // Only keys typed while this window has focus are seen, and nothing is stored or sent.
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, #dock button, header button')) return;
   const i = byCode.get(e.code);
   if (i !== undefined) { e.preventDefault(); if (!e.repeat) press(i); }
 });
-addEventListener('keyup', (e) => { const i = byCode.get(e.code); if (i !== undefined) nodes[i].classList.remove('down'); });
+addEventListener('keyup', (e) => {
+  const i = byCode.get(e.code);
+  if (i !== undefined) nodes[i].classList.remove('down');
+});
 
-/* ---------- effects: returns [r, g, b, level] for one key ---------- */
+// Returns [r, g, b, level] for one key. Geometry and random seeds are precomputed.
 function paint(i, t, now, base) {
-  const k = keys[i];
-  const x = k.x + k.w / 2;
-  const y = k.y + k.h / 2;
+  const k = fx[i];
   const dir = ui.left ? 1 : -1;
-  const any = ui.random ? hsv((noise(i, 1) * 360 + t * 25) % 360) : base;
-  const since = () => presses.reduce((m, p) => (p.i === i ? Math.min(m, now - p.at) : m), 9);
-  const rings = (width_) => presses.reduce((m, p) => {
-    const o = keys[p.i];
-    const d = Math.hypot(x - o.x - o.w / 2, y - o.y - o.h / 2);
-    const age = now - p.at;
-    return Math.max(m, Math.max(0, 1 - Math.abs(d - age * 9) / width_) * Math.max(0, 1 - age / 1.6));
-  }, 0);
+  const any = ui.random ? hsv((k.hue + t * 25) % 360) : base;
+  let since = 9;
+  let rings = 0;
+
+  if (REACTIVE_MODES.has(ui.mode)) {
+    for (let n = 0; n < presses.length; n++) {
+      const p = presses[n];
+      const age = now - p.at;
+      if (age > 1.6) continue;
+      if ((ui.mode === 5 || ui.mode === 13) && p.i === i) since = Math.min(since, age);
+      if (ui.mode === 4 || ui.mode === 6) {
+        const origin = centers[p.i];
+        const distance = Math.hypot(k.x - origin.x, k.y - origin.y);
+        const width_ = ui.mode === 4 ? 1 : 3;
+        rings = Math.max(rings, Math.max(0, 1 - Math.abs(distance - age * 9) / width_) * Math.max(0, 1 - age / 1.6));
+      }
+    }
+  }
+
   switch (ui.mode) {
     case 0: return [0, 0, 0, 0];
     case 1: return [...hsv((t * 45) % 360), 1];
     case 2: return [...(ui.random ? hsv(Math.floor(t / 3.14) * 67 % 360) : base), Math.abs(Math.sin(t))];
     case 3: return [...base, 1];
-    case 4: return [...any, rings(1)];
-    case 5: return [...any, Math.max(0, 1 - since() / .9)];
-    case 6: return [...any, rings(3)];
-    case 7: return [...any, Math.max(0, 1 - Math.abs(y - 3.2 - Math.sin(x * .55 - t * 3) * 2.6) / 1.4)];
-    case 8: { const p = (t * .8 + noise(i, 2) * 3) % 3; return [...any, noise(i, Math.floor(t * .8 + noise(i, 2) * 3)) > .35 && p % 1 < .6 ? 1 - (p % 1) / .6 : 0]; }
-    case 9: return [...hsv((((x * 16 + dir * t * 110) % 360) + 360) % 360), 1];
-    case 10: return [...hsv((((Math.atan2(y - 3.2, x - 8) * 57.3 + dir * t * 110) % 360) + 360) % 360), 1];
-    case 11: return [...hsv((Math.floor((x + y * 2 + t * 4) / 3) * 60) % 360), 1];
-    case 12: return [...any, Math.max(0, Math.sin(t * 2 + noise(i, 3) * 40)) ** 8];
-    case 13: return [...any, Math.min(1, since() / 1.2)];
-    case 14: { const d = (Math.floor(t * 14) - snakeAt[i] + keys.length) % keys.length; return [...any, d < 9 ? 1 - d / 10 : 0]; }
+    case 4: return [...any, rings];
+    case 5: return [...any, Math.max(0, 1 - since / .9)];
+    case 6: return [...any, rings];
+    case 7: return [...any, Math.max(0, 1 - Math.abs(k.y - 3.2 - Math.sin(k.x * .55 - t * 3) * 2.6) / 1.4)];
+    case 8: {
+      const step = Math.floor(t * .8 + k.drop * 3);
+      const phase = (t * .8 + k.drop * 3) % 3;
+      return [...any, noise(i, step) > .35 && phase % 1 < .6 ? 1 - (phase % 1) / .6 : 0];
+    }
+    case 9: return [...hsv((((k.x * 16 + dir * t * 110) % 360) + 360) % 360), 1];
+    case 10: return [...hsv((((k.angle + dir * t * 110) % 360) + 360) % 360), 1];
+    case 11: return [...hsv((Math.floor((k.x + k.y * 2 + t * 4) / 3) * 60) % 360), 1];
+    case 12: return [...any, Math.max(0, Math.sin(t * 2 + k.star)) ** 8];
+    case 13: return [...any, Math.min(1, since / 1.2)];
+    case 14: {
+      const d = (Math.floor(t * 14) - snakeAt[i] + keys.length) % keys.length;
+      return [...any, d < 9 ? 1 - d / 10 : 0];
+    }
     default: return [0, 0, 0, 0];
   }
 }
 
 let clock = 0;
 let last = performance.now() / 1000;
-const spill = $('spill').getContext('2d');
-const shown = keys.map(() => [40, 42, 52, 0]); // what each key is showing now
-let from = null; // snapshot taken when the effect changes
+let from = null;
 let switchedAt = 0;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// A new effect sweeps across the board from left to right
+
 function sweep() {
   if (calm) return;
   from = shown.map((c) => c.slice());
   switchedAt = performance.now() / 1000;
 }
+
 function frame() {
-  const now = performance.now() / 1000;
-  clock += (now - last) * (.3 + ui.speed * .4);
-  const ease = calm ? 1 : 1 - Math.exp(-(now - last) * 28);
+  frameRequest = null;
+  if (document.hidden) return;
+
+  const nowMs = performance.now();
+  const now = nowMs / 1000;
+  const dt = Math.min(.1, Math.max(0, now - last));
+  clock += dt * (.3 + ui.speed * .4);
   last = now;
+  lastFrameAt = nowMs;
+
+  // Expire reactive presses once their visual tail has faded.
+  while (presses.length && now - presses[0].at > 1.8) presses.shift();
+
+  const ease = calm ? 1 : 1 - Math.exp(-dt * 22);
   const base = rgb(ui.color);
   const dim = .36 + ui.brightness * .16;
-  spill.clearRect(0, 0, 45, 28);
+
   keys.forEach((k, i) => {
-    const [r, g, b, level] = paint(i, clock, now, base);
-    const a = Math.max(0, Math.min(1, level * dim));
-    // Unlit keys keep a faint legend so the layout stays readable
-    let target = a < .02 ? [92, 95, 110, 0] : [r, g, b, a];
+    const result = paint(i, clock, now, base);
+    const a = Math.max(0, Math.min(1, result[3] * dim));
+    let target = a < .02 ? [92, 95, 110, 0] : [result[0], result[1], result[2], a];
+
     if (from) {
-      const m = Math.max(0, Math.min(1, (now - switchedAt) * 2.6 - k.x / width));
-      target = target.map((v, n) => from[i][n] + (v - from[i][n]) * m);
+      const progress = Math.max(0, Math.min(1, (now - switchedAt) * 2.6 - k.x / width));
+      target = target.map((v, n) => from[i][n] + (v - from[i][n]) * progress);
     }
-    const c = shown[i];
-    for (let n = 0; n < 4; n++) c[n] += (target[n] - c[n]) * ease;
-    const css = `${c[0] | 0} ${c[1] | 0} ${c[2] | 0}`;
-    const alpha = c[3].toFixed(2);
+
+    const current = shown[i];
+    for (let n = 0; n < 4; n++) current[n] += (target[n] - current[n]) * ease;
+
+    const color = (current[0] | 0) + ' ' + (current[1] | 0) + ' ' + (current[2] | 0);
+    const alpha = current[3].toFixed(2);
+    const value = color + '/' + alpha;
     const el = nodes[i];
-    // Only touch the page when a key actually changed
-    if (el.dataset.v !== css + alpha) {
-      el.dataset.v = css + alpha;
-      el.style.setProperty('--c', css);
+    if (el.dataset.v !== value) {
+      el.dataset.v = value;
+      el.style.setProperty('--c', color);
       el.style.setProperty('--a', alpha);
     }
-    spill.fillStyle = `rgb(${css} / ${alpha})`;
-    spill.fillRect(k.x * 2, 8 + k.y * 2, k.w * 2, k.h * 2);
   });
+
   if (from && now - switchedAt > 1) from = null;
-  requestAnimationFrame(frame);
+  if (shouldAnimate(now) || from || nowMs < settleUntil) scheduleFrame();
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (frameTimer !== null) clearTimeout(frameTimer);
+    if (frameRequest !== null) cancelAnimationFrame(frameRequest);
+    frameTimer = null;
+    frameRequest = null;
+  } else {
+    last = performance.now() / 1000;
+    requestPreview();
+  }
+});
 /* ---------- controls ---------- */
 const tabs = EFFECTS.map(([name], mode) => {
   const b = document.createElement('button');
@@ -353,6 +431,22 @@ $('more').addEventListener('click', () => popover($('pop').hidden));
 addEventListener('pointerdown', (e) => { if (!e.target.closest('#colorPanel')) popover(false); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { setFocus(false); popover(false); } });
 
+const gpuStatus = $('gpuStatus');
+function showGraphics(info) {
+  const enabled = !!(info && info.ready && info.hardwareAcceleration &&
+    String(info.compositing).startsWith('enabled'));
+  gpuStatus.classList.toggle('on', enabled);
+  gpuStatus.classList.toggle('off', !!(info && info.ready && !enabled));
+  gpuStatus.querySelector('span').textContent = !info || !info.ready
+    ? 'Checking graphics…'
+    : enabled ? 'GPU compositing' : 'Software fallback';
+}
+window.kb.onGraphics(showGraphics);
+window.kb.graphics().then(showGraphics).catch(() => {
+  gpuStatus.classList.add('off');
+  gpuStatus.querySelector('span').textContent = 'Graphics status unavailable';
+});
+
 render();
-frame();
+requestPreview();
 poll();
