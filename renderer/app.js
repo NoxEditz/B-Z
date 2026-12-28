@@ -79,7 +79,7 @@ function press(i) {
 }
 // Only keys typed while this window has focus are seen, and nothing is stored or sent.
 addEventListener('keydown', (e) => {
-  if (e.target.closest('input, #dock button')) return;
+  if (e.target.closest('input, #dock button, header button')) return;
   const i = byCode.get(e.code);
   if (i !== undefined) { e.preventDefault(); if (!e.repeat) press(i); }
 });
@@ -121,19 +121,49 @@ function paint(i, t, now, base) {
 
 let clock = 0;
 let last = performance.now() / 1000;
+const spill = $('spill').getContext('2d');
+const shown = keys.map(() => [40, 42, 52, 0]); // what each key is showing now
+let from = null; // snapshot taken when the effect changes
+let switchedAt = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A new effect sweeps across the board from left to right
+function sweep() {
+  if (calm) return;
+  from = shown.map((c) => c.slice());
+  switchedAt = performance.now() / 1000;
+}
 function frame() {
   const now = performance.now() / 1000;
   clock += (now - last) * (.3 + ui.speed * .4);
+  const ease = calm ? 1 : 1 - Math.exp(-(now - last) * 28);
   last = now;
   const base = rgb(ui.color);
-  const dim = .2 + ui.brightness * .2;
-  keys.forEach((_, i) => {
+  const dim = .36 + ui.brightness * .16;
+  spill.clearRect(0, 0, 45, 28);
+  keys.forEach((k, i) => {
     const [r, g, b, level] = paint(i, clock, now, base);
     const a = Math.max(0, Math.min(1, level * dim));
     // Unlit keys keep a faint legend so the layout stays readable
-    nodes[i].style.setProperty('--led', `rgb(${56 + (r - 56) * a} ${58 + (g - 58) * a} ${68 + (b - 68) * a})`);
-    nodes[i].style.setProperty('--spill', `${a * 13}px`);
+    let target = a < .02 ? [92, 95, 110, 0] : [r, g, b, a];
+    if (from) {
+      const m = Math.max(0, Math.min(1, (now - switchedAt) * 2.6 - k.x / width));
+      target = target.map((v, n) => from[i][n] + (v - from[i][n]) * m);
+    }
+    const c = shown[i];
+    for (let n = 0; n < 4; n++) c[n] += (target[n] - c[n]) * ease;
+    const css = `${c[0] | 0} ${c[1] | 0} ${c[2] | 0}`;
+    const alpha = c[3].toFixed(2);
+    const el = nodes[i];
+    // Only touch the page when a key actually changed
+    if (el.dataset.v !== css + alpha) {
+      el.dataset.v = css + alpha;
+      el.style.setProperty('--c', css);
+      el.style.setProperty('--a', alpha);
+    }
+    spill.fillStyle = `rgb(${css} / ${alpha})`;
+    spill.fillRect(k.x * 2, 8 + k.y * 2, k.w * 2, k.h * 2);
   });
+  if (from && now - switchedAt > 1) from = null;
   requestAnimationFrame(frame);
 }
 
@@ -142,13 +172,16 @@ const tabs = EFFECTS.map(([name], mode) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = name;
-  b.addEventListener('click', () => { load(mode, false); changed(); });
+  b.addEventListener('click', () => { sweep(); load(mode, false); changed(); });
   $('effects').append(b);
   return b;
 });
 
 function render() {
   const [name, about, flags] = EFFECTS[ui.mode];
+  if ($('name').textContent !== name) {
+    for (const id of ['name', 'about']) { $(id).classList.remove('swap'); void $(id).offsetWidth; $(id).classList.add('swap'); }
+  }
   $('name').textContent = name;
   $('about').textContent = about;
   $('speed').value = ui.speed;
@@ -163,6 +196,9 @@ function render() {
   $('picker').value = ui.color;
   $('hue').value = hueOf(ui.color);
   $('hint').textContent = dirty ? 'Previewing. Press Apply to send this to your keyboard.' : 'Preview is an approximation. Type or click keys to try the reactive effects.';
+  $('apply').classList.toggle('dirty', dirty);
+  for (const id of ['speed', 'brightness']) $(id).style.setProperty('--fill', `${$(id).value * 25}%`);
+  [...$('swatches').children].forEach((b) => b.classList.toggle('sel', !ui.random && b.dataset.color === ui.color));
   if (document.activeElement !== $('hex')) $('hex').value = ui.color.toUpperCase();
   const accent = flags.includes('c') && !ui.random ? ui.color : '#7c5cff';
   document.documentElement.style.setProperty('--accent', accent);
@@ -170,7 +206,14 @@ function render() {
     b.classList.toggle('sel', i === ui.mode);
     b.classList.toggle('live', !!device && !device.custom && i === device.mode);
   });
+  movePill();
 }
+// The highlight slides to the selected effect
+function movePill() {
+  const b = tabs[ui.mode];
+  Object.assign($('pill').style, { width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`, transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)` });
+}
+new ResizeObserver(movePill).observe($('effects'));
 
 // Fill the controls with what the keyboard has stored for an effect
 function load(mode, fromDevice) {
@@ -208,6 +251,7 @@ for (const c of ['#ff0000', '#ff8800', '#ffff00', '#00ff00', '#00ffff', '#0000ff
   const b = document.createElement('button');
   b.type = 'button';
   b.style.background = c;
+  b.dataset.color = c;
   b.setAttribute('aria-label', `Colour ${c}`);
   b.addEventListener('click', () => setColor(c));
   $('swatches').append(b);
@@ -219,7 +263,7 @@ const status = (text) => { $('status').textContent = text; };
 function connected(res, polled) {
   $('link').classList.toggle('on', res.ok);
   $('linkText').textContent = res.ok ? 'Keyboard connected' : 'Not connected';
-  if (!res.ok) { device = null; $('nowName').textContent = res.error; return; }
+  if (!res.ok) { device = null; $('nowName').textContent = res.error; render(); return; }
   const before = device ? JSON.stringify([device.mode, device.custom, device.modes[device.mode]]) : null;
   device = res.state;
   const s = device.modes[device.mode];
@@ -230,6 +274,7 @@ function connected(res, polled) {
   // A change seen while polling came from the Fn keys, so it replaces any preview
   if (!device.custom && (before === null ? !dirty : polled && before !== after)) {
     dirty = false;
+    if (ui.mode !== device.mode) sweep();
     load(device.mode, true);
   } else render();
 }
@@ -277,12 +322,14 @@ const stage = $('stage');
 const board = $('board');
 let scale = 1;
 let tilt = [0, 0];
-const place = () => { board.style.transform = `scale(${scale}) rotateX(${14 - tilt[1] * 5}deg) rotateY(${tilt[0] * 5}deg)`; };
-new ResizeObserver(() => {
-  scale = Math.min((stage.clientWidth - 40) / board.offsetWidth, (stage.clientHeight - 50) / board.offsetHeight, 1.35);
+const place = () => { board.style.transform = `translate(-50%, -50%) scale(${scale}) rotateX(${12 - tilt[1] * 6}deg) rotateY(${tilt[0] * 6}deg)`; };
+function fit() {
+  // The margins leave room for the tilt and the glow, so nothing is clipped
+  scale = Math.max(.1, Math.min((stage.clientWidth * .93) / board.offsetWidth, (stage.clientHeight * .88) / board.offsetHeight, 1.7));
   place();
-}).observe(stage);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+}
+new ResizeObserver(fit).observe(stage);
+if (!calm) {
   stage.addEventListener('pointermove', (e) => {
     const r = stage.getBoundingClientRect();
     tilt = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5];
@@ -290,6 +337,21 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
   stage.addEventListener('pointerleave', () => { tilt = [0, 0]; place(); });
 }
+
+function setFocus(on) {
+  document.body.classList.toggle('focus', on);
+  $('focus').setAttribute('aria-pressed', on);
+  $('focus').textContent = on ? 'Show controls' : 'Focus';
+  popover(false);
+}
+function popover(open) {
+  $('pop').hidden = !open;
+  $('more').setAttribute('aria-expanded', open);
+}
+$('focus').addEventListener('click', () => { setFocus(!document.body.classList.contains('focus')); $('focus').blur(); });
+$('more').addEventListener('click', () => popover($('pop').hidden));
+addEventListener('pointerdown', (e) => { if (!e.target.closest('#colorPanel')) popover(false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { setFocus(false); popover(false); } });
 
 render();
 frame();

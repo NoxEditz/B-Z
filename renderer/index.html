@@ -7,46 +7,49 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="spill" width="45" height="28" aria-hidden="true"></canvas>
 <header>
   <h1>KEYS</h1>
-  <div id="now"><span>On your keyboard</span><b id="nowName">Connecting…</b></div>
   <div id="link"><i></i><span id="linkText">Looking for keyboard</span></div>
+  <button id="focus" type="button" aria-pressed="false">Focus</button>
 </header>
 <main>
+  <div id="title">
+    <h2 id="name">Static</h2>
+    <p id="about"></p>
+    <p id="now">On your keyboard: <b id="nowName">connecting…</b></p>
+  </div>
   <section id="stage">
-    <div id="glow"></div>
     <div id="board">
       <div id="case"><div id="badge">HAVIT</div><div id="leds"><i></i><i></i><i></i></div><div id="deck"></div></div>
       <div id="rest"></div>
     </div>
-    <p id="hint">Preview is an approximation. Type or click keys to try the reactive effects.</p>
   </section>
-  <section id="dock">
-    <div id="effects"></div>
-    <div id="controls">
-      <div class="panel" id="info">
-        <h2 id="name">Static</h2>
-        <p id="about"></p>
-        <label>Speed <input type="range" id="speed" min="0" max="4" step="1"></label>
-        <label>Brightness <input type="range" id="brightness" min="0" max="4" step="1"></label>
-        <label class="check" id="leftRow"><input type="checkbox" id="left"> Move left</label>
-      </div>
-      <div class="panel" id="colorPanel">
-        <h2>Colour</h2>
-        <div id="swatches"></div>
-        <label>Hue <input type="range" id="hue" min="0" max="359"></label>
-        <div class="row"><input type="color" id="picker" value="#ff8800"><input type="text" id="hex" maxlength="7" spellcheck="false"><button id="random" type="button">Rainbow</button></div>
+  <p id="hint"></p>
+</main>
+<section id="dock">
+  <nav id="effects" aria-label="Effects"><i id="pill"></i></nav>
+  <div id="bar">
+    <label class="ctl">Speed <input type="range" id="speed" min="0" max="4" step="1"></label>
+    <label class="ctl">Brightness <input type="range" id="brightness" min="0" max="4" step="1"></label>
+    <label class="check" id="leftRow"><input type="checkbox" id="left"> Move left</label>
+    <div id="colorPanel">
+      <div id="swatches"></div>
+      <button id="more" type="button" aria-expanded="false" aria-controls="pop">More colours</button>
+      <div id="pop" hidden>
+        <label class="ctl">Hue <input type="range" id="hue" min="0" max="359"></label>
+        <div class="row"><input type="color" id="picker" value="#ff8800" aria-label="Pick a colour"><input type="text" id="hex" maxlength="7" spellcheck="false" aria-label="Hex colour"><button id="random" type="button">Rainbow</button></div>
         <label class="check"><input type="checkbox" id="match" checked> Correct green so LEDs match the screen</label>
       </div>
-      <div class="panel" id="actions">
-        <button id="apply" type="button">Apply to keyboard</button>
-        <label class="check"><input type="checkbox" id="live"> Apply as I change things</label>
-        <button id="restore" type="button">Restore original</button>
-        <p id="status" role="status"></p>
-      </div>
     </div>
-  </section>
-</main>
+    <div id="actions">
+      <label class="check"><input type="checkbox" id="live"> Apply as I change</label>
+      <button id="restore" type="button">Restore original</button>
+      <button id="apply" type="button">Apply</button>
+    </div>
+  </div>
+  <p id="status" role="status"></p>
+</section>
 <script src="layout.js"></script>
 <script src="app.js"></script>
 </body>

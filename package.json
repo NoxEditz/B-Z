@@ -1,7 +1,7 @@
 {
   "name": "keys",
   "productName": "KEYS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KEYS: lighting control for the Havit HV-KB432L keyboard",
   "main": "main.js",
   "author": "NoxEditz",
