@@ -408,7 +408,7 @@ impl SignalApp {
                     .stroke(Stroke::new(1.0, LINE))
                     .inner_margin(Margin::symmetric(24, 11)),
             )
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     eyebrow(ui, "EFFECT LIBRARY");
                     ui.add_space(12.0);
@@ -459,7 +459,7 @@ impl SignalApp {
                     .stroke(Stroke::new(1.0, LINE))
                     .inner_margin(Margin::same(20)),
             )
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.vertical(|ui| {
                     eyebrow(ui, "CONTROL DECK");
                     ui.add_space(10.0);
