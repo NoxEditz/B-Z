@@ -30,6 +30,8 @@ assert(main.includes("appendSwitch('enable-gpu-rasterization')"), 'GPU rasteriza
 assert(main.includes("app.getGPUFeatureStatus()"), 'the app reads Chromium GPU status');
 assert(preload.includes("graphics: () => ipcRenderer.invoke('app:graphics')"), 'GPU status is exposed through preload');
 assert(appSource.includes('const FRAME_INTERVAL = 1000 / 30'), 'the preview is capped at 30 FPS');
+assert(appSource.includes('const shown = keys.map(() => [40, 42, 52, 0])'), 'preview colour state is initialised');
+assert((appSource.match(/requestPreview\(\);/g) || []).length >= 4, 'settings and device state refresh the preview');
 assert(appSource.includes('function shouldAnimate(now)'), 'static modes can stop the animation scheduler');
 assert(appSource.includes("document.addEventListener('visibilitychange'"), 'animation pauses when the window is hidden');
 assert(!html.includes('id="spill"') && !styles.includes('#spill'), 'the blurred spill canvas is removed');

@@ -176,6 +176,7 @@ function paint(i, t, now, base) {
   }
 }
 
+const shown = keys.map(() => [40, 42, 52, 0]);
 let clock = 0;
 let last = performance.now() / 1000;
 let from = null;
@@ -307,12 +308,14 @@ function load(mode, fromDevice) {
     if (s.color) ui.color = $('match').checked ? green(s.color, 1 / 3) : s.color.toLowerCase();
   }
   render();
+  requestPreview();
 }
 
 let timer;
 function changed() {
   dirty = true;
   render();
+  requestPreview();
   clearTimeout(timer);
   if ($('live').checked) timer = setTimeout(apply, 450);
 }
