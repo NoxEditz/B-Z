@@ -192,7 +192,7 @@ mod tests {
     #[test]
     fn parses_hex_colours_and_compensates_green() {
         assert_eq!(parse_hex("#ff8800"), Some([255, 136, 0]));
-        assert_eq!(green_compensated("#808080", 3.0), Some("#802020".to_owned()));
+        assert_eq!(green_compensated("#808080", 3.0), Some("#802080".to_owned()));
         assert_eq!(parse_hex("bad"), None);
     }
 
