@@ -8,7 +8,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 
 let win = null;
 
-// Each device has its own helper process, so one cannot stall the other
+// The keyboard helper runs separately so a stalled HID call cannot freeze the UI.
 function device(script, name) {
   let helper = null;
   let nextId = 1;
@@ -51,26 +51,20 @@ function device(script, name) {
     stop() { if (helper) helper.stdin.end(); },
   };
 }
+
 const keyboard = device('hid.ps1', 'keyboard');
-const mouse = device('mouse.ps1', 'mouse');
 
 ipcMain.handle('keys:state', (_e, full) => keyboard.ask({ op: 'state', full: !!full }));
 ipcMain.handle('keys:apply', (_e, s) => keyboard.ask({
   op: 'apply', mode: s.mode, speed: s.speed, brightness: s.brightness, left: !!s.left, color: s.color,
 }));
 ipcMain.handle('keys:restore', () => keyboard.ask({ op: 'restore' }));
-ipcMain.handle('mouse:state', () => mouse.ask({ op: 'state' }));
-ipcMain.handle('mouse:apply', (_e, s) => mouse.ask({
-  op: 'apply', steps: s.steps, current: s.current, dpi: s.dpi, colors: s.colors,
-  effect: s.effect, light: !!s.light, speed: s.speed, buttons: s.buttons,
-}));
-ipcMain.handle('mouse:restore', () => mouse.ask({ op: 'restore' }));
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 940, minHeight: 640,
-    backgroundColor: '#07070c', title: 'KEYS', icon: path.join(__dirname, 'build', 'icon.png'),
+    backgroundColor: '#090a0f', title: 'KEYS · Lighting Studio', icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -79,4 +73,4 @@ app.whenReady().then(() => {
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => { keyboard.stop(); mouse.stop(); });
+app.on('will-quit', () => keyboard.stop());

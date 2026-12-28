@@ -1,36 +1,35 @@
-# KEYS
+# KEYS · Lighting Studio
 
-Control for the **Havit HV-KB432L** keyboard (USB `258A:0016`) and its mouse (USB `1BCF:08A0`) on Windows.
+A focused Windows lighting controller for the **Havit HV-KB432L** keyboard (USB `258A:0016`).
 
-## Keyboard
+## What it does
 
-- 15 effects (including off), speed, brightness, direction and colour
-- Shows what the keyboard is doing, including changes made with Fn keys
-- Restore button for your first backup (saved in `Desktop\kb432l-backup`)
-- No admin rights, no drivers, no internet access
+- 15 onboard lighting effects, including Off
+- Live keyboard preview with animated colour and reactive effects
+- Speed, brightness, direction and colour controls
+- Detects lighting changes made with the keyboard's Fn shortcuts
+- Restore your original settings from the first backup in `Desktop\kb432l-backup`
+- No admin rights, extra drivers, accounts or internet access required
 
-The on-screen animations are approximations of the keyboard's own effects.
-
-## Mouse
-
-- DPI levels and their colours, light effect and speed
-- Remap the five standard buttons, in both button sets
-- Button test, report-rate meter, preset, restore from a full memory backup
-- Not included: macros, rapid fire, keyboard or media keys on buttons
-
-The mouse protocol was worked out from the maker's Windows setup program (MS1001S V2). Every write is read back and compared.
+The on-screen keyboard is an approximation of the hardware effects. Reactive preview effects can be tested by typing while KEYS is focused or by tapping a key in the preview.
 
 ## Get it
 
-Open the **Actions** tab, pick the latest successful run and download the **KEYS** artifact. It holds a portable `.exe` and an installer. They are unsigned, so SmartScreen may warn on first run.
+Open the **Actions** tab, choose the latest successful run and download the **KEYS** artifact. It contains a portable `.exe` and an installer. They are unsigned, so Windows SmartScreen may show a warning on first launch.
 
 ## Run from source
 
-    npm ci
-    npm start
+```sh
+npm ci
+npm start
+```
 
-## Credit and risk
+Run the layout checks with `npm test`; create Windows builds with `npm run build`.
 
-The protocol comes from [rampage-mac-rgb-controller](https://github.com/medonmez/rampage-mac-rgb-controller) (MIT), which follows OpenRGB. This is unofficial software that writes settings to your keyboard. Other boards with the same USB ID may behave differently.
+## Device and safety notes
+
+KEYS only communicates with the supported keyboard on Windows. It uses the keyboard's HID feature reports and verifies changes by reading the settings back. A backup is saved before the first change so the original lighting can be restored.
+
+The keyboard protocol is based on [rampage-mac-rgb-controller](https://github.com/medonmez/rampage-mac-rgb-controller) (MIT), which follows OpenRGB. This is unofficial software; other boards sharing the same USB ID may behave differently.
 
 The earlier B-Z network app is on the `b-z-backup` branch.

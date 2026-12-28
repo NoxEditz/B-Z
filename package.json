@@ -2,7 +2,7 @@
   "name": "keys",
   "productName": "KEYS",
   "version": "1.2.0",
-  "description": "KEYS: control for the Havit HV-KB432L keyboard and its mouse",
+  "description": "KEYS: animated lighting control for the Havit HV-KB432L keyboard",
   "main": "main.js",
   "author": "NoxEditz",
   "license": "MIT",
@@ -19,11 +19,33 @@
   "build": {
     "appId": "com.noxeditz.keys",
     "productName": "KEYS",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "renderer/**/*", "build/icon.png", "package.json"],
-    "extraResources": [{ "from": "helper", "to": "helper" }],
-    "win": { "icon": "build/icon.ico" },
-    "nsis": { "oneClick": false, "perMachine": false, "artifactName": "KEYS-Setup-${version}.${ext}" },
-    "portable": { "artifactName": "KEYS-Portable-${version}.${ext}" }
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "helper",
+        "to": "helper"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "artifactName": "KEYS-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "KEYS-Portable-${version}.${ext}"
+    }
   }
 }
