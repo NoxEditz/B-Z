@@ -8,12 +8,14 @@
 </head>
 <body>
 <canvas id="spill" width="45" height="28" aria-hidden="true"></canvas>
+<div id="mAura" aria-hidden="true"></div>
 <header>
   <h1>KEYS</h1>
+  <nav id="tabs" aria-label="Device"><button id="tabKeys" type="button" class="sel">Keyboard</button><button id="tabMouse" type="button">Mouse</button></nav>
   <div id="link"><i></i><span id="linkText">Looking for keyboard</span></div>
   <button id="focus" type="button" aria-pressed="false">Focus</button>
 </header>
-<main>
+<main id="keysMain">
   <div id="title">
     <h2 id="name">Static</h2>
     <p id="about"></p>
@@ -50,7 +52,54 @@
   </div>
   <p id="status" role="status"></p>
 </section>
+<div id="mouseView" hidden>
+  <div id="mStage">
+    <div id="mTitle">
+      <h2 id="mName">Mouse</h2>
+      <p id="mNow">Looking for the mouse…</p>
+    </div>
+    <svg id="mouse" viewBox="0 0 300 420" role="img" aria-label="Your mouse. Press a button on the real mouse to see it light up.">
+      <path class="body" d="M150 14C76 14 50 80 48 160C46 230 30 270 42 320C56 384 100 408 150 408S244 384 258 320C270 270 254 230 252 160C250 80 224 14 150 14Z"/>
+      <path class="btn" data-b="0" d="M141 24C92 28 66 74 62 172L141 158Z"/>
+      <path class="btn" data-b="2" d="M159 24C208 28 234 74 238 172L159 158Z"/>
+      <rect class="btn" data-b="1" x="140" y="58" width="20" height="60" rx="10"/>
+      <rect class="btn" data-b="4" x="38" y="178" width="16" height="44" rx="8"/>
+      <rect class="btn" data-b="3" x="34" y="230" width="16" height="44" rx="8"/>
+      <rect class="aux" x="141" y="132" width="18" height="30" rx="7"/>
+      <path class="glow" d="M70 318C86 372 118 388 150 388S214 372 230 318"/>
+      <circle class="logo" cx="150" cy="300" r="17"/>
+    </svg>
+    <div id="meter"><b id="hz">–</b><span>Hz report rate. Move the mouse in circles here to measure.</span></div>
+  </div>
+  <div id="mPanels">
+    <section>
+      <h3>DPI levels</h3>
+      <div id="levels"></div>
+      <label class="ctl">Number of levels <input type="range" id="steps" min="2" max="7"></label>
+      <p class="note">Numbers are from the maker's software. Your mouse's real DPI may differ.</p>
+    </section>
+    <section>
+      <h3>Buttons</h3>
+      <div id="profile" role="group" aria-label="Button set"><button type="button" class="sel">Office mode</button><button type="button">Game mode</button></div>
+      <div id="binds"></div>
+    </section>
+    <section>
+      <h3>Light</h3>
+      <label class="check"><input type="checkbox" id="light"> Light on</label>
+      <div id="modes"></div>
+      <label class="ctl">Speed <input type="range" id="mSpeed" min="0" max="6"></label>
+      <button id="match" type="button" class="soft">Use keyboard colour for all levels</button>
+      <div class="row"><button id="savePreset" type="button" class="soft">Save preset</button><button id="loadPreset" type="button" class="soft">Load preset</button></div>
+    </section>
+    <footer>
+      <p id="mStatus" role="status"></p>
+      <button id="mRestore" type="button">Restore original</button>
+      <button id="mApply" type="button" disabled>Apply to mouse</button>
+    </footer>
+  </div>
+</div>
 <script src="layout.js"></script>
 <script src="app.js"></script>
+<script src="mouse.js"></script>
 </body>
 </html>

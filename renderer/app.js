@@ -79,7 +79,7 @@ function press(i) {
 }
 // Only keys typed while this window has focus are seen, and nothing is stored or sent.
 addEventListener('keydown', (e) => {
-  if (e.target.closest('input, #dock button, header button')) return;
+  if (document.body.classList.contains('mouse') || e.target.closest('input, #dock button, header button')) return;
   const i = byCode.get(e.code);
   if (i !== undefined) { e.preventDefault(); if (!e.repeat) press(i); }
 });
