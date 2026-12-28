@@ -175,14 +175,16 @@ impl SignalApp {
     fn load_device_state(&mut self, state: DeviceState) {
         self.mode = if state.mode < 15 { state.mode } else { 3 };
         if let Some(mode) = state.modes.get(self.mode) {
+            let mut rgb = self.selected_color();
             preview::apply_device_mode(
                 mode,
                 &mut self.brightness,
                 &mut self.speed,
                 &mut self.reverse,
                 &mut self.random,
-                &mut self.color,
+                &mut rgb,
             );
+            self.color = Color32::from_rgb(rgb[0], rgb[1], rgb[2]);
             self.hex_input = format!("#{:02X}{:02X}{:02X}", self.color.r(), self.color.g(), self.color.b());
         }
         self.device_state = Some(state);
@@ -289,7 +291,7 @@ impl SignalApp {
     }
 
     fn process_text_preview(&mut self, ctx: &egui::Context, now: f32) {
-        if ctx.wants_keyboard_input() {
+        if ctx.egui_wants_keyboard_input() {
             return;
         }
         let events = ctx.input(|input| input.events.clone());
@@ -326,16 +328,17 @@ impl SignalApp {
         false
     }
 
-    fn show_header(&self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("signal-header")
-            .exact_height(68.0)
+    fn show_header(&self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        egui::Panel::top("signal-header")
+            .exact_size(68.0)
             .frame(
                 Frame::new()
                     .fill(SURFACE)
                     .stroke(Stroke::new(1.0, LINE))
                     .inner_margin(Margin::symmetric(24, 10)),
             )
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     let (logo_rect, _) = ui.allocate_exact_size(Vec2::splat(38.0), Sense::hover());
                     let painter = ui.painter();
@@ -396,9 +399,9 @@ impl SignalApp {
             });
     }
 
-    fn show_effect_library(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("effect-library")
-            .exact_height(166.0)
+    fn show_effect_library(&mut self, ui: &mut egui::Ui) {
+        egui::Panel::bottom("effect-library")
+            .exact_size(166.0)
             .frame(
                 Frame::new()
                     .fill(SURFACE)
@@ -446,9 +449,9 @@ impl SignalApp {
             });
     }
 
-    fn show_controls(&mut self, ctx: &egui::Context) {
-        egui::SidePanel::right("control-rail")
-            .exact_width(322.0)
+    fn show_controls(&mut self, ui: &mut egui::Ui) {
+        egui::Panel::right("control-rail")
+            .exact_size(322.0)
             .resizable(false)
             .frame(
                 Frame::new()
@@ -563,7 +566,7 @@ impl SignalApp {
                     }
 
                     ui.add_space(14.0);
-                    rule();
+                    rule(ui);
                     ui.add_space(12.0);
 
                     if ui.checkbox(&mut self.live_apply, "Apply changes automatically").changed() {
@@ -612,10 +615,10 @@ impl SignalApp {
             });
     }
 
-    fn show_stage(&mut self, ctx: &egui::Context, now: f32) {
+    fn show_stage(&mut self, ui: &mut egui::Ui, now: f32) {
         egui::CentralPanel::default()
             .frame(Frame::new().fill(BG).inner_margin(Margin::same(20)))
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.vertical(|ui| {
                     ui.horizontal(|ui| {
                         eyebrow(ui, "LIVE PREVIEW");
@@ -787,7 +790,8 @@ impl SignalApp {
 }
 
 impl eframe::App for SignalApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
         self.collect_device_events();
 
         let now = self.elapsed();
@@ -802,10 +806,10 @@ impl eframe::App for SignalApp {
             self.send_apply();
         }
 
-        self.show_header(ctx);
-        self.show_effect_library(ctx);
-        self.show_controls(ctx);
-        self.show_stage(ctx, now);
+        self.show_header(ui);
+        self.show_effect_library(ui);
+        self.show_controls(ui);
+        self.show_stage(ui, now);
 
         if self.should_animate(now) {
             ctx.request_repaint_after(Duration::from_millis(33));
@@ -819,7 +823,6 @@ fn configure_theme(ctx: &egui::Context) {
     visuals.window_fill = SURFACE;
     visuals.faint_bg_color = PANEL;
     visuals.extreme_bg_color = Color32::from_rgb(9, 10, 14);
-    visuals.code_bg_color = PANEL;
     visuals.override_text_color = Some(TEXT);
     visuals.selection.bg_fill = Color32::from_rgb(104, 88, 137);
     visuals.selection.stroke = Stroke::new(1.0, ACCENT);
@@ -835,11 +838,11 @@ fn configure_theme(ctx: &egui::Context) {
     visuals.window_stroke = Stroke::new(1.0, LINE);
     ctx.set_visuals(visuals);
 
-    let mut style = (*ctx.style()).clone();
+    let mut style = (*ctx.style_of(egui::Theme::Dark)).clone();
     style.spacing.item_spacing = Vec2::new(8.0, 8.0);
     style.spacing.button_padding = Vec2::new(10.0, 7.0);
     style.spacing.slider_width = 150.0;
-    ctx.set_style(style);
+    ctx.set_style_of(egui::Theme::Dark, style);
 }
 
 fn eyebrow(ui: &mut egui::Ui, text: &str) {
