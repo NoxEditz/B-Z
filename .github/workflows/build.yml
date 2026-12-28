@@ -26,11 +26,11 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
-          name: KEYS
-          path: dist/KEYS-*.exe
+          name: KEYS-Portable
+          path: dist/KEYS-Portable-*.exe
           if-no-files-found: error
-      - name: Publish release (on version tags)
+      - name: Publish portable release (on version tags)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/KEYS-*.exe
+          files: dist/KEYS-Portable-*.exe

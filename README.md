@@ -15,7 +15,7 @@ The on-screen keyboard is an approximation of the hardware effects. Reactive pre
 
 ## Get it
 
-Open the **Actions** tab, choose the latest successful run and download the **KEYS** artifact. It contains a portable `.exe` and an installer. They are unsigned, so Windows SmartScreen may show a warning on first launch.
+Open the **Actions** tab, choose the latest successful run and download the **KEYS** artifact. It contains one portable `.exe` only; there is no installer. They are unsigned, so Windows SmartScreen may show a warning on first launch.
 
 ## Run from source
 
