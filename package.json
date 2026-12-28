@@ -1,62 +1,29 @@
 {
-  "name": "b-z",
-  "productName": "B-Z",
-  "version": "1.1.0",
-  "description": "B-Z: an AI network doctor for Windows. Scans your PC, Ethernet/Wi-Fi, router, DNS and internet, then fixes what's broken.",
+  "name": "keys",
+  "productName": "KEYS",
+  "version": "1.0.0",
+  "description": "KEYS: lighting control for the Havit HV-KB432L keyboard",
   "main": "main.js",
-  "author": "B-Z",
+  "author": "NoxEditz",
   "license": "MIT",
   "private": true,
   "scripts": {
     "start": "electron .",
     "test": "node scripts/selftest.js",
-    "build": "electron-builder --win nsis --x64 --publish never"
-  },
-  "dependencies": {
-    "electron-updater": "^6.3.9"
+    "build": "electron-builder --win nsis portable --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.bz.netdoctor",
-    "productName": "B-Z",
-    "copyright": "MIT",
+    "appId": "com.noxeditz.keys",
+    "productName": "KEYS",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": [
-      "main.js",
-      "preload.js",
-      "src/**/*",
-      "renderer/**/*",
-      "build/icon.png",
-      "package.json"
-    ],
-    "publish": [{ "provider": "github", "releaseType": "release" }],
-    "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "icon": "build/icon.ico",
-      "requestedExecutionLevel": "requireAdministrator"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "allowElevation": true,
-      "guid": "7b6f0a3e-5c1d-4d3a-9d52-b2c8e1f4a6d9",
-      "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true,
-      "shortcutName": "B-Z",
-      "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico",
-      "installerSidebar": "build/installerSidebar.bmp",
-      "uninstallerSidebar": "build/installerSidebar.bmp",
-      "installerHeader": "build/installerHeader.bmp",
-      "include": "build/installer.nsh",
-      "artifactName": "B-Z-Setup-${version}.${ext}"
-    }
+    "files": ["main.js", "preload.js", "renderer/**/*", "build/icon.png", "package.json"],
+    "extraResources": [{ "from": "helper", "to": "helper" }],
+    "win": { "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "perMachine": false, "artifactName": "KEYS-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "KEYS-Portable-${version}.${ext}" }
   }
 }
