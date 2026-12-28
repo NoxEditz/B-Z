@@ -402,22 +402,13 @@ async function poll() {
 const stage = $('stage');
 const board = $('board');
 let scale = 1;
-let tilt = [0, 0];
-const place = () => { board.style.transform = `translate(-50%, -50%) scale(${scale}) rotateX(${12 - tilt[1] * 6}deg) rotateY(${tilt[0] * 6}deg)`; };
+const place = () => { board.style.transform = 'translate3d(-50%, -50%, 0) scale(' + scale + ')'; };
 function fit() {
   // The margins leave room for the tilt and the glow, so nothing is clipped
   scale = Math.max(.1, Math.min((stage.clientWidth * .93) / board.offsetWidth, (stage.clientHeight * .88) / board.offsetHeight, 1.7));
   place();
 }
 new ResizeObserver(fit).observe(stage);
-if (!calm) {
-  stage.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    tilt = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5];
-    place();
-  });
-  stage.addEventListener('pointerleave', () => { tilt = [0, 0]; place(); });
-}
 
 function setFocus(on) {
   document.body.classList.toggle('focus', on);

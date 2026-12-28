@@ -4,6 +4,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const readline = require('node:readline');
 
+let win = null;
+
 // Ask Chromium to use GPU rasterization where the installed driver supports it.
 // Hardware acceleration remains enabled by default; Chromium can fall back safely.
 app.commandLine.appendSwitch('enable-gpu-rasterization');
@@ -25,7 +27,6 @@ app.on('gpu-info-update', () => {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-let win = null;
 
 // The keyboard helper runs separately so a stalled HID call cannot freeze the UI.
 function device(script, name) {
