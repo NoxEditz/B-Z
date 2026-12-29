@@ -9,8 +9,8 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title("KEYS · SIGNAL")
-            .with_inner_size([1360.0, 900.0])
-            .with_min_inner_size([1120.0, 760.0]),
+            .with_inner_size([1500.0, 440.0])
+            .with_min_inner_size([1100.0, 340.0]),
         ..Default::default()
     };
 
